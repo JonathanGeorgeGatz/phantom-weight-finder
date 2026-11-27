@@ -1,30 +1,274 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Phantom Weight Finder — free Google Sheet</title><style>*{box-sizing:border-box}body{margin:0;background:#f6f3ee;color:#1f2328;font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:34px;line-height:1.15;margin:0 0 6px}h2{font-size:21px;margin:34px 0 8px}
-.kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#7a4b1e;font-weight:700}.lead{font-size:19px;color:#3b3f45}
-.card{background:#fff;border:1px solid #e3ddd3;border-radius:10px;padding:18px 20px;margin:14px 0}ol li,ul li{margin:6px 0}
-code{background:#efe9df;padding:1px 5px;border-radius:4px;font-size:15px}pre{background:#1d2a2f;color:#e8efe9;padding:16px;border-radius:10px;overflow:auto;max-height:440px;font-size:13px;line-height:1.45}
-.btn{display:inline-block;background:#2f5d50;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;margin:4px 8px 4px 0}
-.btn.alt{background:#7a4b1e}.warn{border-left:5px solid #b3261e}.rule td{padding:4px 10px 4px 0;vertical-align:top}small{color:#5b6168}</style></head><body><main>
-<div class="kicker">Build It With AI · Episode 28 · free download</div>
-<h1>The Phantom Weight Finder</h1>
-<p class="lead">A Google Sheet that reads your own USPS package log, works out what each box is billed at under the rule in force since July 12, 2026, and flags every pound you pay for that the scale never saw — priced from your own rate card.</p>
-<p><a class="btn" href="Phantom_Weight_Finder_BUNDLE.zip">Download the whole kit (zip)</a><a class="btn alt" href="prompts.html">The three prompts</a><a class="btn alt" href="README.txt">README</a></p>
-<div class="card"><b>The rule it applies</b> (USPS Postal Bulletin 22705, effective July 12, 2026)
+<title>The Phantom Weight Finder — free Google Sheet</title>
+<meta name="description" content="Free Google Sheet from Build It With AI, Episode 28: finds the phantom weight USPS bills under the July 12, 2026 dimensional-weight rule, priced from your own rate card.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 20 32 8l24 12v26L32 58 8 46z' fill='%23c79a5b'/%3E%3Cpath d='M8 20l24 12 24-12M32 32v26' fill='none' stroke='%235a3d1c' stroke-width='3'/%3E%3Crect x='20' y='14' width='24' height='6' transform='rotate(-27 32 17)' fill='%231f4e8c' opacity='.9'/%3E%3C/svg%3E">
+<!-- IDENTITY: "Shipping Label / Freight" — kraft paper, stencil caps, shipping labels with barcodes, digital scale readout, packing tape. (11-27 identity rule) -->
+<style>
+:root{
+  --bg:#d8c29c; --kraft-a:#d3bb92; --kraft-b:#ddc9a6; --fiber:rgba(90,61,28,.07);
+  --label:#fffcf4; --label-2:#f5efe2; --ink:#1c1a17; --mute:#4f4232; --dim:#7a6a55; --line:#d9ccb3; --rule:#1c1a17;
+  --blue:#1f4e8c; --blue-ink:#ffffff; --blue-soft:#e3ebf6; --red:#b8261b; --red-soft:#fbe7e4; --green:#1f6b3a; --green-soft:#e2f1e6;
+  --tape:rgba(196,160,104,.78); --tape-edge:rgba(120,88,40,.35);
+  --shadow:0 1px 0 rgba(60,40,15,.15),0 10px 22px -12px rgba(60,40,15,.45);
+  --stencil:"PWStencil","Arial Narrow","Roboto Condensed","Helvetica Neue","Arial Black",Arial,sans-serif;
+  --cond:"Arial Narrow","Roboto Condensed","Helvetica Neue","Segoe UI",Arial,sans-serif;
+  --f:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --m:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#1c1712; --kraft-a:#1a1510; --kraft-b:#221b14; --fiber:rgba(214,180,128,.05);
+  --label:#2a231b; --label-2:#332a20; --ink:#f1e8d8; --mute:#cdbda4; --dim:#9a8a72; --line:#4a3d2e; --rule:#e8dcc6;
+  --blue:#86b3f0; --blue-ink:#0d1a2c; --blue-soft:#1b2a40; --red:#ff7f72; --red-soft:#3a1a16; --green:#6fd394; --green-soft:#16301f;
+  --tape:rgba(150,118,70,.55); --tape-edge:rgba(0,0,0,.4);
+  --shadow:0 1px 0 rgba(0,0,0,.4),0 12px 26px -12px rgba(0,0,0,.8);}}
+:root[data-theme=dark]{
+  --bg:#1c1712; --kraft-a:#1a1510; --kraft-b:#221b14; --fiber:rgba(214,180,128,.05);
+  --label:#2a231b; --label-2:#332a20; --ink:#f1e8d8; --mute:#cdbda4; --dim:#9a8a72; --line:#4a3d2e; --rule:#e8dcc6;
+  --blue:#86b3f0; --blue-ink:#0d1a2c; --blue-soft:#1b2a40; --red:#ff7f72; --red-soft:#3a1a16; --green:#6fd394; --green-soft:#16301f;
+  --tape:rgba(150,118,70,.55); --tape-edge:rgba(0,0,0,.4);
+  --shadow:0 1px 0 rgba(0,0,0,.4),0 12px 26px -12px rgba(0,0,0,.8);}
+@font-face{font-family:"PWStencil";src:local("Stencil"),local("Stencil Std"),local("StencilStd");font-weight:100 900}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:16px/1.55 var(--f);-webkit-font-smoothing:antialiased;
+  background:repeating-linear-gradient(87deg,var(--fiber) 0 1px,transparent 1px 7px),repeating-linear-gradient(-3deg,var(--fiber) 0 1px,transparent 1px 11px),linear-gradient(160deg,var(--kraft-b),var(--kraft-a));background-color:var(--bg);min-height:100vh}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+@media(min-width:760px){.wrap{padding:0 28px}}
+/* dock bar: packing tape */
+.dock{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 45%),var(--tape);border-bottom:1px solid var(--tape-edge);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.dock .wrap{display:flex;align-items:center;gap:12px;height:54px}
+.mark{display:flex;align-items:center;gap:10px;font:800 15px var(--cond);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.mark svg{flex:none}
+.sp{flex:1}
+.pill{font:700 11.5px var(--m);letter-spacing:.04em;text-transform:uppercase;border:1.5px dashed currentColor;color:var(--green);padding:3px 8px;white-space:nowrap}
+.dock a{text-decoration:none;font:800 13px var(--cond);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.dock a:hover{text-decoration:underline}
+.tbtn{appearance:none;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:4px 10px;font:800 13px var(--cond);cursor:pointer}
+@media(max-width:660px){.hide-s{display:none}}
+/* hero */
+.hero{display:grid;gap:30px;padding:38px 0 26px;align-items:center}
+@media(min-width:920px){.hero{grid-template-columns:1.25fr 1fr}}
+.eyebrow{display:inline-block;font:800 12px var(--cond);letter-spacing:.2em;text-transform:uppercase;color:var(--blue);border:2px solid var(--blue);padding:4px 10px}
+h1{font:900 clamp(38px,6.4vw,70px)/.98 var(--stencil);letter-spacing:.02em;text-transform:uppercase;margin:16px 0 14px;font-stretch:condensed}
+h1 span{color:var(--red)}
+.lead{font-size:18.5px;color:var(--mute);margin:0 0 18px;max-width:58ch}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{appearance:none;display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);background:var(--label);color:var(--ink);padding:10px 16px;font:800 14px var(--cond);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.blue{background:var(--blue);color:var(--blue-ink);border-color:var(--blue);box-shadow:3px 3px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+/* the shipping label (signature) */
+.labelwrap{position:relative;justify-self:center;width:100%;max-width:420px}
+.labelwrap:before,.labelwrap:after{content:"";position:absolute;width:120px;height:30px;background:linear-gradient(180deg,rgba(255,255,255,.3),transparent 50%),var(--tape);border:1px solid var(--tape-edge);z-index:2}
+.labelwrap:before{left:-22px;top:-10px;transform:rotate(-32deg)}
+.labelwrap:after{right:-22px;bottom:-10px;transform:rotate(-32deg)}
+@media(max-width:700px){.labelwrap:before{left:-4px;width:90px}.labelwrap:after{right:-4px;width:90px}}
+.slabel{background:var(--label);color:var(--ink);border:2.5px solid var(--rule);box-shadow:var(--shadow);font-family:var(--m);transform:rotate(1.2deg)}
+.slabel .r{display:grid;border-bottom:2.5px solid var(--rule)}
+.slabel .r:last-child{border-bottom:0}
+.slabel .c2{grid-template-columns:auto 1fr}
+.slabel .c3{grid-template-columns:1fr 1fr 1fr}
+.slabel .cell{padding:9px 12px;border-right:2.5px solid var(--rule);min-width:0}
+.slabel .cell:last-child{border-right:0}
+.slabel .big{font:900 46px/1 var(--stencil);letter-spacing:.02em;padding:12px 14px;display:grid;place-items:center;background:var(--ink);color:var(--label)}
+.slabel .k{font:800 10px var(--cond);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.slabel .v{font:700 14px var(--m);overflow-wrap:anywhere}
+.slabel .v.lg{font:800 26px var(--cond);letter-spacing:.02em}
+.slabel .v.red{color:var(--red)}
+.barcode{height:54px;margin:4px 0 2px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 12px,var(--ink) 12px 13px,transparent 13px 16px)}
+.trk{font:700 12px var(--m);letter-spacing:.3em;text-align:center}
+/* scale readout */
+.scale{margin:16px auto 0;max-width:340px;background:#20231f;border-radius:10px 10px 4px 4px;padding:10px 14px 12px;box-shadow:var(--shadow);border-top:6px solid #8d9089}
+.scale .lcd{background:#b8c9a0;color:#1d2a15;border-radius:4px;padding:6px 10px;display:flex;justify-content:space-between;align-items:baseline;font-family:var(--m);box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.scale .lcd b{font:700 34px/1 var(--m);letter-spacing:-.02em}
+.scale .lcd span{font:800 12px var(--cond);letter-spacing:.12em}
+.scale .cap{color:#c9cbc4;font:700 10.5px var(--cond);letter-spacing:.2em;text-transform:uppercase;margin-top:6px;display:flex;justify-content:space-between}
+/* sections */
+.sechead{display:flex;align-items:center;gap:12px;margin:40px 0 14px}
+.sechead h2{margin:0;font:900 clamp(22px,3vw,30px)/1 var(--stencil);letter-spacing:.04em;text-transform:uppercase}
+.sechead .arrow{flex:none;width:30px;height:30px}
+.sechead .tag{font:800 11px var(--cond);letter-spacing:.16em;text-transform:uppercase;color:var(--blue);border:2px solid var(--blue);padding:2px 8px;white-space:nowrap}
+.sechead .ln{flex:1;border-top:3px dashed var(--rule);opacity:.35}
+.card{position:relative;background:var(--label);border:2px solid var(--rule);padding:18px 20px;box-shadow:var(--shadow);margin:14px 0}
+.card.perf{border-style:solid;background:linear-gradient(90deg,var(--label),var(--label))}
+.card.perf:before{content:"";position:absolute;left:0;right:0;top:-2px;height:0;border-top:2px dashed var(--label)}
+.card b{font-weight:750}
+.card ul,.card ol{margin:8px 0 0;padding-left:22px}
+.card li{margin:6px 0}
+.card.warn{border-color:var(--red);border-width:2px 2px 2px 10px}
+.card.warn .stamp{float:right;margin:-4px 0 6px 12px}
+.stamp{display:inline-block;font:900 18px var(--stencil);letter-spacing:.06em;color:var(--red);border:3px double var(--red);padding:3px 10px;transform:rotate(-6deg);text-transform:uppercase;opacity:.9}
+.new{display:inline-block;font:800 11px var(--cond);letter-spacing:.14em;background:var(--blue);color:var(--blue-ink);padding:2px 8px;margin-right:8px;vertical-align:2px}
+code{font:13.5px var(--m);background:var(--label-2);border:1px solid var(--line);padding:1px 5px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:s}
+@media(min-width:860px){.steps{grid-template-columns:1fr 1fr}}
+.steps li{counter-increment:s;position:relative;background:var(--label);border:2px solid var(--rule);padding:16px 18px 16px 70px;box-shadow:var(--shadow);margin:0}
+.steps li:before{content:counter(s);position:absolute;left:14px;top:14px;width:42px;height:42px;display:grid;place-items:center;font:900 26px var(--stencil);background:var(--ink);color:var(--label)}
+/* preview */
+.preview{background:var(--label);border:2.5px solid var(--rule);box-shadow:var(--shadow)}
+.phead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:2.5px solid var(--rule);background:var(--label-2)}
+.phead b{font:800 13px var(--cond);letter-spacing:.14em;text-transform:uppercase}
+.phead span{font:600 12.5px var(--m);color:var(--dim)}
+.drops{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.drops{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.drop{position:relative;display:block;padding:16px;border-bottom:2px dashed var(--line);cursor:pointer;transition:background .12s}
+@media(min-width:820px){.drop{border-bottom:0;border-right:2px dashed var(--line)}.drop:last-child{border-right:0}}
+.drop:hover,.drop.over{background:var(--blue-soft)}
+.drop .n{display:inline-grid;place-items:center;width:30px;height:30px;font:900 18px var(--stencil);border:2.5px solid var(--ink);margin-bottom:6px}
+.drop.loaded .n{background:var(--green);border-color:var(--green);color:var(--label)}
+.drop h3{margin:0;font:800 15px var(--cond);letter-spacing:.06em;text-transform:uppercase}
+.drop .hint{font-size:13px;color:var(--mute)}
+.drop .cols{font:12px var(--m);color:var(--dim);margin-top:2px}
+.drop .state{font:700 12.5px var(--m);color:var(--green);margin-top:4px}
+.drop .state:empty{display:none}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop:focus-within{outline:3px solid var(--blue);outline-offset:-3px}
+.pacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 16px;border-top:2.5px solid var(--rule)}
+.pacts .note{font:600 12.5px var(--m);color:var(--dim)}
+.msg{margin:0 16px 14px;padding:10px 12px;border:2px solid var(--red);color:var(--red);background:var(--red-soft);font:700 13.5px var(--f)}
+.msg:empty{display:none}
+#results{padding:4px 16px 18px}
+.verdict{display:flex;gap:14px;align-items:center;margin:14px 0;padding:14px 16px;border:3px solid;flex-wrap:wrap}
+.verdict .stamp{transform:rotate(-4deg);font-size:20px}
+.verdict p{margin:0;flex:1;min-width:220px;font-weight:600}
+.verdict.bad{border-color:var(--red);background:var(--red-soft)}
+.verdict.ok{border-color:var(--green);background:var(--green-soft)}
+.verdict.ok .stamp{color:var(--green);border-color:var(--green)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:2.5px solid var(--rule)}
+@media(min-width:860px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{padding:12px 14px;border-right:2px solid var(--line);border-bottom:2px solid var(--line);min-width:0}
+@media(min-width:860px){.kpi{border-bottom:0}.kpi:last-child{border-right:0}}
+@media(max-width:859px){.kpi:nth-child(2n){border-right:0}.kpi:nth-child(n+3){border-bottom:0}}
+.kpi .k{font:800 10.5px var(--cond);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.kpi .v{font:800 clamp(22px,3vw,30px)/1.1 var(--cond);letter-spacing:.01em;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi .d{font:600 12px var(--m);color:var(--mute)}
+.kpi.hot .v{color:var(--red)}
+.h3{display:flex;align-items:baseline;gap:10px;margin:22px 0 8px;font:800 14px var(--cond);letter-spacing:.12em;text-transform:uppercase}
+.h3 .n{font:700 12px var(--m);color:var(--blue);letter-spacing:0}
+.h3 .why{margin-left:auto;font:600 12px var(--m);color:var(--dim);text-transform:none;letter-spacing:0;text-align:right}
+@media(max-width:640px){.h3{flex-wrap:wrap}.h3 .why{margin-left:0;text-align:left;width:100%}}
+/* weigh-in chart */
+.weigh{border:2px solid var(--line);padding:6px 12px 10px;background:var(--label)}
+.wrow{display:grid;grid-template-columns:86px 1fr 132px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line)}
+.wrow:last-child{border-bottom:0}
+.wrow .o{font:700 12px var(--m)}
+.wrow .bar{position:relative;height:14px;background:var(--label-2);border:1px solid var(--line)}
+.wrow .bar i{position:absolute;top:0;bottom:0;left:0;background:var(--blue)}
+.wrow .bar u{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--red) 0 4px,transparent 4px 8px);border:1.5px solid var(--red);text-decoration:none}
+.wrow .t{font:700 12px var(--m);text-align:right;white-space:nowrap}
+.wrow .t em{font-style:normal;color:var(--red)}
+.wleg{display:flex;flex-wrap:wrap;gap:6px 16px;font:700 11.5px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:4px 0 6px}
+.wleg s{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px;text-decoration:none}
+@media(max-width:560px){.wrow{grid-template-columns:58px minmax(0,1fr) 118px;gap:6px}.wrow .t{font-size:10.5px}.wrow .o{font-size:10.5px}}
+.tbl{overflow-x:auto;border:2px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--label)}
+th{text-align:left;font:800 10.5px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:9px 10px;border-bottom:2.5px solid var(--rule);white-space:nowrap;background:var(--label-2)}
+td{padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+td.wrap{white-space:normal;min-width:120px}
+th.thw{white-space:normal;min-width:84px}
+.cu{display:block;font:600 11px var(--m);color:var(--dim)}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--blue-soft)}
+td.r,th.r{text-align:right}
+td.r,td.mono{font-family:var(--m);font-size:13px}
+td.key{font:700 13px var(--m)}
+.chip{display:inline-block;font:800 10.5px var(--cond);letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border:1.5px solid;white-space:nowrap}
+.chip.red{color:var(--red);border-color:var(--red);background:var(--red-soft)}
+.chip.green{color:var(--green);border-color:var(--green);background:var(--green-soft)}
+.chip.blue{color:var(--blue);border-color:var(--blue);background:var(--blue-soft)}
+.none{padding:12px;margin:0;font:600 13px var(--m);color:var(--dim)}
+.audit{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:2px solid var(--line);background:var(--label)}
+.audit span{font:700 11.5px var(--m);padding:4px 8px;border:1.5px solid}
+.audit .ok{color:var(--green);border-color:var(--green);background:var(--green-soft)}
+.audit .bad{color:var(--red);border-color:var(--red);background:var(--red-soft)}
+.two{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.empty{padding:26px 16px;text-align:center;font:600 13.5px var(--m);color:var(--dim)}
+.empty b{display:block;font:800 15px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-bottom:4px}
+.hidden{display:none!important}
+/* code */
+.codebox{border:2.5px solid var(--rule);box-shadow:var(--shadow);background:#191c1a}
+.codebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;background:var(--label-2);border-bottom:2.5px solid var(--rule)}
+.codebar b{font:800 13px var(--m)}
+.codebar small{font:700 12.5px var(--m);color:var(--green)}
+pre{margin:0;background:#191c1a;color:#e6ece4;padding:16px;overflow:auto;max-height:460px;font:12.5px/1.5 var(--m)}
+.fine{font-size:14px;color:var(--mute)}
+footer{margin-top:44px;padding:22px 0 48px;border-top:3px dashed var(--rule);font:600 12.5px/1.6 var(--m);color:var(--mute);display:grid;gap:6px}
+footer a{color:var(--ink)}
+.fade{animation:fade .3s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.slabel{transform:none}}
+@media print{.dock,.btns,.drops,.pacts,.codebox,footer a.n{display:none!important}body{background:#fff;color:#000}.card,.preview,.slabel,.scale{box-shadow:none}.labelwrap:before,.labelwrap:after{display:none}}
+</style></head>
+<body>
+<header class="dock"><div class="wrap">
+  <span class="mark"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20 32 8l24 12v26L32 58 8 46z" fill="#c79a5b" stroke="#3b2812" stroke-width="3" stroke-linejoin="round"/><path d="M8 20l24 12 24-12M32 32v26" fill="none" stroke="#3b2812" stroke-width="3"/><path d="M19 14l24 12" stroke="#1f4e8c" stroke-width="6"/></svg>Phantom Weight Finder</span>
+  <span class="pill hide-s">preview runs offline</span>
+  <span class="sp"></span>
+  <a class="hide-s" href="https://jonathangeorgegatz.github.io/tools/" target="_blank" rel="noopener">More free tools</a>
+  <button class="tbtn" id="theme" aria-label="Toggle dark mode">◐</button>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="kicker eyebrow">Build It With AI · Episode 28 · free download</div>
+      <h1>The Phantom <span>Weight</span> Finder</h1>
+      <p class="lead">A Google Sheet that reads your own USPS package log, works out what each box is billed at under the rule in force since July 12, 2026, and flags every pound you pay for that the scale never saw — priced from your own rate card.</p>
+      <p class="btns"><a class="btn blue" href="Phantom_Weight_Finder_BUNDLE.zip">Download the whole kit (zip)</a><a class="btn" href="prompts.html">The three prompts</a><a class="btn" href="README.txt">README</a></p>
+    </div>
+    <div class="labelwrap" aria-label="Shipping label summary">
+      <div class="slabel">
+        <div class="r c2"><div class="cell big" aria-hidden="true">P</div><div class="cell"><div class="k">Service</div><div class="v lg">PHANTOM WEIGHT</div><div class="k">USPS dim rule · since 2026-07-12</div></div></div>
+        <div class="r c2"><div class="cell"><div class="k">Ship from</div><div class="v">YOUR PACKAGE LOG</div></div><div class="cell"><div class="k">Ship to</div><div class="v">YOUR RATE CARD</div></div></div>
+        <div class="r c3"><div class="cell"><div class="k">Packages</div><div class="v" id="lb_pk">— of —</div></div><div class="cell"><div class="k">Phantom wt</div><div class="v red" id="lb_lb">— lb</div></div><div class="cell"><div class="k">Extra paid</div><div class="v red" id="lb_usd">$—</div></div></div>
+        <div class="r"><div class="cell"><div class="barcode" aria-hidden="true"></div><div class="trk" id="lb_trk">EP28 · RUN THE PREVIEW BELOW</div></div></div>
+      </div>
+      <div class="scale" aria-live="polite"><div class="lcd"><b id="sc_val">0</b><span>LB PHANTOM</span></div><div class="cap"><span>scale saw: <b id="sc_real">—</b> lb</span><span>billed: <b id="sc_bill">—</b> lb</span></div></div>
+    </div>
+  </section>
+
+  <div class="card"><b>The rule it applies</b> (USPS Postal Bulletin 22705, effective July 12, 2026)
 <ul><li>Each side rounds <b>up</b> to the next whole inch — 12.25 becomes 13.</li>
 <li>If length × width × height is <b>more than 1,728</b> cubic inches, divide by <b>139</b> and round up to the pound.</li>
 <li>The real weight rounds up too. You are billed the bigger number.</li>
 <li>Priority Mail Express, Priority Mail, Ground Advantage, Parcel Select. Cubic-priced services are set aside, not checked.</li></ul></div>
-<h2>Set it up in about five minutes</h2>
-<ol><li>New Google Sheet with tabs named <code>Packages</code> (Order, Service, Length, Width, Height, Weight), <code>Boxes</code> (Box, Length, Width, Height, and optionally Box cost) and <code>Rates</code> (Service, Pounds, Price). Optional <code>Settings</code> (Setting, Value). Headers on row 1, any order.</li>
+
+  <div class="sechead"><svg class="arrow" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 26V5M7 13l8-8 8 8" fill="none" stroke="currentColor" stroke-width="4"/></svg><h2>Set it up in about five minutes</h2><span class="ln"></span><span class="tag hide-s">This side up</span></div>
+  <ol class="steps"><li>New Google Sheet with tabs named <code>Packages</code> (Order, Service, Length, Width, Height, Weight), <code>Boxes</code> (Box, Length, Width, Height, and optionally Box cost) and <code>Rates</code> (Service, Pounds, Price). Optional <code>Settings</code> (Setting, Value). Headers on row 1, any order.</li>
 <li>To try it first: <b>File → Import</b> the three sample CSVs from the zip into those tabs.</li>
 <li><b>Extensions → Apps Script</b>, delete what is there, paste the code below, save.</li>
 <li>Reload the sheet. Use <b>Phantom Weight → Find phantom weight</b>. It writes a tab called <code>Phantom Weight</code>.</li></ol>
-<div class="card warn">If the report's first line says <b>DO NOT TRUST THESE WEIGHTS</b>, believe it — a header row was unreadable, the counts didn't add up, the money didn't re-add, more than 10% of rows were refused, the rate card had nothing usable, a box cost was unreadable, or the box savings didn't re-add. The reason is printed beside it.</div>
-<div class="card"><b>New in v1.1 — is the smaller box actually worth it?</b> A viewer pointed out that a smaller box isn't free. Add a <code>Box cost</code> column to <code>Boxes</code> (what one box costs you, with its fill) and the report also shows, for every suggested swap, the box cost change and the <b>net saving</b> — postage saved minus the extra box cost. A swap that nets zero or less is marked <b>SWAP NOT WORTH IT</b>; a missing cost is never guessed. In the sample shop, moving HP-4132 from the Bulk 3 box into the Gift set saves $9.45 of postage but the gift box costs $9.85 more: net −$0.40, not worth it. Without the column, the sheet works exactly as it did in the episode.</div>
-<h2>The code (phantom.gs)</h2>
-<p><button class="btn" id="copy">Copy the code</button><small id="ok"></small></p>
+
+  <div class="card warn"><span class="stamp" aria-hidden="true">Handle with care</span>If the report's first line says <b>DO NOT TRUST THESE WEIGHTS</b>, believe it — a header row was unreadable, the counts didn't add up, the money didn't re-add, more than 10% of rows were refused, the rate card had nothing usable, a box cost was unreadable, or the box savings didn't re-add. The reason is printed beside it.</div>
+  <div class="card"><span class="new">v1.1</span><b>New in v1.1 — is the smaller box actually worth it?</b> A viewer pointed out that a smaller box isn't free. Add a <code>Box cost</code> column to <code>Boxes</code> (what one box costs you, with its fill) and the report also shows, for every suggested swap, the box cost change and the <b>net saving</b> — postage saved minus the extra box cost. A swap that nets zero or less is marked <b>SWAP NOT WORTH IT</b>; a missing cost is never guessed. In the sample shop, moving HP-4132 from the Bulk 3 box into the Gift set saves $9.45 of postage but the gift box costs $9.85 more: net −$0.40, not worth it. Without the column, the sheet works exactly as it did in the episode.</div>
+
+  <div class="sechead"><svg class="arrow" viewBox="0 0 30 30" aria-hidden="true"><rect x="4" y="9" width="22" height="16" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M4 9l11-5 11 5" fill="none" stroke="currentColor" stroke-width="3.5"/></svg><h2>Preview it here first</h2><span class="ln"></span><span class="tag hide-s">Runs the exact code below</span></div>
+  <div class="preview" id="preview">
+    <div class="phead"><b>Weigh station</b><span>Your files are read in this browser tab and go nowhere.</span></div>
+    <div class="drops">
+      <label class="drop" id="drop_pk"><input type="file" id="f_pk" accept=".csv,text/csv" aria-label="Choose your Packages CSV"><span class="n" aria-hidden="true">1</span><h3>Packages</h3><div class="hint">Drop the CSV or click to choose</div><div class="cols">Order, Service, Length, Width, Height, Weight</div><div class="state" id="st_pk"></div></label>
+      <label class="drop" id="drop_bx"><input type="file" id="f_bx" accept=".csv,text/csv" aria-label="Choose your Boxes CSV"><span class="n" aria-hidden="true">2</span><h3>Boxes</h3><div class="hint">Drop the CSV or click to choose</div><div class="cols">Box, Length, Width, Height [, Box cost]</div><div class="state" id="st_bx"></div></label>
+      <label class="drop" id="drop_rt"><input type="file" id="f_rt" accept=".csv,text/csv" aria-label="Choose your Rates CSV"><span class="n" aria-hidden="true">3</span><h3>Rates</h3><div class="hint">Drop the CSV or click to choose</div><div class="cols">Service, Pounds, Price</div><div class="state" id="st_rt"></div></label>
+    </div>
+    <div class="pacts">
+      <button class="btn blue" id="sample">Try the sample business</button>
+      <button class="btn" id="run" disabled>Weigh my files</button>
+      <span class="note" id="note">Hollow Pine Candle Company · 63 packages · fictional</span>
+      <span class="sp"></span>
+      <button class="btn" id="csv" disabled>Findings CSV</button>
+      <button class="btn" id="print" disabled>Print</button>
+    </div>
+    <div class="msg" id="msg" role="alert"></div>
+    <div id="results"><div class="empty"><b>Nothing on the scale yet</b>Load your three CSVs, or press “Try the sample business” to weigh the made-up candle shop.</div></div>
+  </div>
+
+  <div class="sechead"><svg class="arrow" viewBox="0 0 30 30" aria-hidden="true"><path d="M10 8L3 15l7 7M20 8l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5"/></svg><h2>The code (phantom.gs)</h2><span class="ln"></span></div>
+  <div class="codebox">
+    <div class="codebar"><button class="btn blue" id="copy">Copy the code</button><b>phantom.gs</b><small id="ok"></small></div>
 <pre id="code">/* ============================================================================
    THE PHANTOM WEIGHT FINDER — Build It With AI, Episode 28 (free giveaway)
    Google Sheets + Apps Script. It reads your own package log; it buys nothing, sends nothing.
@@ -317,11 +561,326 @@ function findPhantomWeight() {
   return R;
 }
 </pre>
-<h2>What it leaves out</h2>
-<p>It knows this one USPS rule, not other carriers'. It doesn't check cubic pricing or know your zones — the money is only as good as the rate card you paste. Its box suggestion is the largest of your own boxes that is smaller than the one you used and wouldn't be billed above that package's weight; it can't know whether your product fits. The sample shop, Hollow Pine Candle Company, and its rate card are made up. Not shipping or accounting advice.</p>
-<p><small>Tested: an independent Python checker, written from the rules alone, matched the sheet on 55,366 fields across 209 runs with zero disagreements; 55 functional checks on the Apps Script. v1.1 (box costs): 210 more runs with random box costs, 65,253 fields, zero disagreements; 87 functional checks in all. Both earlier, wrong builds are in the zip, labeled NOT THE TOOL.</small></p>
-</main><script>
+  </div>
+
+  <div class="sechead"><svg class="arrow" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M15 9v8M15 20v2" stroke="currentColor" stroke-width="3.5"/></svg><h2>What it leaves out</h2><span class="ln"></span></div>
+  <div class="card"><p style="margin:0">It knows this one USPS rule, not other carriers'. It doesn't check cubic pricing or know your zones — the money is only as good as the rate card you paste. Its box suggestion is the largest of your own boxes that is smaller than the one you used and wouldn't be billed above that package's weight; it can't know whether your product fits. The sample shop, Hollow Pine Candle Company, and its rate card are made up. Not shipping or accounting advice.</p></div>
+  <p class="fine"><small>Tested: an independent Python checker, written from the rules alone, matched the sheet on 55,366 fields across 209 runs with zero disagreements; 55 functional checks on the Apps Script. v1.1 (box costs): 210 more runs with random box costs, 65,253 fields, zero disagreements; 87 functional checks in all. Both earlier, wrong builds are in the zip, labeled NOT THE TOOL.</small></p>
+
+  <footer>
+    <div>The preview runs the exact code printed above, in this browser tab — nothing is uploaded. The real tool is the Google Sheet.</div>
+    <div>Made on <a href="https://www.youtube.com/@jonathangatz" target="_blank" rel="noopener">Build It With AI</a> · <a href="https://jonathangeorgegatz.github.io/tools/" target="_blank" rel="noopener">all the free tools</a></div>
+  </footer>
+</main>
+<script id="s_pk" type="text/plain">Order,Service,Length,Width,Height,Weight
+HP-4101,Priority Mail Express,10,8,6,3.7
+HP-4102,Ground Advantage,10,8,6,2.15
+HP-4103,Parcel Select,9,6,4,1.41
+HP-4104,Priority Mail,9,6,4,1.34
+HP-4105,Ground Advantage,12,12,12,6.57
+HP-4106,Priority Mail,12,12,12,4
+HP-4107,Ground Advantage,14,8,8,3.37
+HP-4108,Parcel Select,18,14,12,9.64
+HP-4157,Priority Mail Cubic,9,6,4,1.1
+HP-4109,Priority Mail Express,10,8,6,3.14
+HP-4110,Parcel Select,9,6,4,0.94
+HP-4111,Parcel Select,9,6,4,1.64
+HP-4112,Parcel Select,12.25,12,12,3.24
+HP-4113,Priority Mail,14,8,8,2.21
+HP-4114,Priority Mail,9,6,4,1.3
+HP-4105,Ground Advantage,10,8,6,2.2
+HP-4115,Ground Advantage,18,14,12,10.77
+HP-4116,Ground Advantage,9,6,4,1.47
+HP-4117,Ground Advantage,10,8,6,1.87
+HP-4118,Ground Advantage,9,6,4,1.39
+HP-4119,Priority Mail,18,14,12,13.94
+HP-4120,Ground Advantage,14,8,8,4.85
+HP-4121,Ground Advantage,12,12,12,5.99
+HP-4122,Priority Mail Express,12.25,12,12,4.72
+HP-4158,Ground Advantage Cubic,10,8,6,2.4
+HP-4123,Priority Mail Express,12.25,12,12,4.92
+HP-4124,Ground Advantage,12,12,12,6.59
+HP-4125,Parcel Select,16.4,12.4,9.4,4.41
+HP-4126,Priority Mail,9,6,4,1.69
+HP-4127,Ground Advantage,10,8,6,2.38
+HP-4128,Parcel Select,10,8,6,2.18
+HP-4129,Ground Advantage,9,6,4,1.21
+HP-4130,Ground Advantage,12.25,12,12,4.61
+HP-4159,Media Mail,12,12,12,4.5
+HP-4131,Priority Mail,12.25,12,12,6.24
+HP-4132,Ground Advantage,16.4,12.4,9.4,6.69
+HP-4133,Parcel Select,12,12,12,5.69
+HP-4134,Parcel Select,12,12,12,5.54
+HP-4135,Parcel Select,16.4,12.4,9.4,5.52
+HP-4136,Ground Advantage,10,8,6,1.66
+HP-4137,Ground Advantage,12.25,12,12,5.45
+HP-4138,Priority Mail,9,6,4,0.63
+HP-4139,Ground Advantage,14,8,8,4.06
+HP-4160,Priority Mail,16.4,12.4,9.4,3 lb
+HP-4140,Priority Mail Express,10,8,6,2.38
+HP-4141,Priority Mail,9,6,4,1.5
+HP-4142,Priority Mail Express,9,6,4,1.21
+HP-4143,Ground Advantage,10,8,6,1.72
+HP-4144,Parcel Select,14,8,8,3.35
+HP-4145,Ground Advantage,12.25,12,12,3
+HP-4146,Priority Mail Express,16.4,12.4,9.4,7.03
+,Ground Advantage,9,6,4,0.9
+HP-4147,Priority Mail,9,6,4,0.67
+HP-4148,Priority Mail,12,12,12,6.65
+HP-4149,Priority Mail,18,14,12,8.79
+HP-4150,Parcel Select,18,14,12,10.2
+HP-4151,Priority Mail,12,12,12,6.86
+HP-4152,Parcel Select,9,6,4,0.61
+HP-4153,Ground Advantage,14,8,8,2.53
+HP-4154,Parcel Select,16.4,12.4,9.4,6.49
+HP-4161,Priority Mail,12x12,,12,5.2
+HP-4155,Ground Advantage,10,8,6,2.24
+HP-4156,Priority Mail Express,16.4,12.4,9.4,4.08
+</script>
+<script id="s_bx" type="text/plain">Box,Length,Width,Height,Box cost
+Mailer S,9,6,4,0.85
+Two-pack,10,8,6,1.20
+Tall pillar,14,8,8,1.60
+Gift set,12,12,12,11.80
+Gift set XL,12.25,12,12,12.40
+Bulk 3,16.4,12.4,9.4,1.95
+Bulk 6,18,14,12,3.10
+</script>
+<script id="s_rt" type="text/plain">Service,Pounds,Price
+Ground Advantage,1,6.20
+Ground Advantage,2,7.25
+Ground Advantage,3,8.30
+Ground Advantage,4,9.35
+Ground Advantage,5,10.40
+Ground Advantage,6,11.45
+Ground Advantage,7,12.50
+Ground Advantage,8,13.55
+Ground Advantage,9,14.60
+Ground Advantage,10,15.65
+Ground Advantage,11,16.70
+Ground Advantage,12,17.75
+Ground Advantage,13,18.80
+Ground Advantage,14,19.85
+Ground Advantage,15,20.90
+Ground Advantage,16,21.95
+Ground Advantage,17,23.00
+Ground Advantage,18,24.05
+Ground Advantage,19,25.10
+Ground Advantage,20,26.15
+Ground Advantage,21,27.20
+Ground Advantage,22,28.25
+Ground Advantage,23,29.30
+Ground Advantage,24,30.35
+Ground Advantage,25,31.40
+Ground Advantage,26,32.45
+Ground Advantage,27,33.50
+Ground Advantage,28,34.55
+Ground Advantage,29,35.60
+Ground Advantage,30,36.65
+Priority Mail,1,9.40
+Priority Mail,2,11.02
+Priority Mail,3,12.64
+Priority Mail,4,14.26
+Priority Mail,5,15.88
+Priority Mail,6,17.50
+Priority Mail,7,19.12
+Priority Mail,8,20.74
+Priority Mail,9,22.36
+Priority Mail,10,23.98
+Priority Mail,11,25.60
+Priority Mail,12,27.22
+Priority Mail,13,28.84
+Priority Mail,14,30.46
+Priority Mail,15,32.08
+Priority Mail,16,33.70
+Priority Mail,17,35.32
+Priority Mail,18,36.94
+Priority Mail,19,38.56
+Priority Mail,20,40.18
+Priority Mail,21,41.80
+Priority Mail,22,43.42
+Priority Mail,23,45.04
+Priority Mail,24,46.66
+Priority Mail,25,48.28
+Priority Mail,26,49.90
+Priority Mail,27,51.52
+Priority Mail,28,53.14
+Priority Mail,29,54.76
+Priority Mail,30,56.38
+Priority Mail Express,1,31.50
+Priority Mail Express,2,34.60
+Priority Mail Express,3,37.70
+Priority Mail Express,4,40.80
+Priority Mail Express,5,43.90
+Priority Mail Express,6,47.00
+Priority Mail Express,7,50.10
+Priority Mail Express,8,53.20
+Priority Mail Express,9,56.30
+Priority Mail Express,10,59.40
+Priority Mail Express,11,62.50
+Priority Mail Express,12,65.60
+Priority Mail Express,13,68.70
+Priority Mail Express,14,71.80
+Priority Mail Express,15,74.90
+Priority Mail Express,16,78.00
+Priority Mail Express,17,81.10
+Priority Mail Express,18,84.20
+Priority Mail Express,19,87.30
+Priority Mail Express,20,90.40
+Priority Mail Express,21,93.50
+Priority Mail Express,22,96.60
+Priority Mail Express,23,99.70
+Priority Mail Express,24,102.80
+Priority Mail Express,25,105.90
+Priority Mail Express,26,109.00
+Priority Mail Express,27,112.10
+Priority Mail Express,28,115.20
+Priority Mail Express,29,118.30
+Priority Mail Express,30,121.40
+Parcel Select,1,8.10
+Parcel Select,2,9.30
+Parcel Select,3,10.50
+Parcel Select,4,11.70
+Parcel Select,5,12.90
+Parcel Select,6,14.10
+Parcel Select,7,15.30
+Parcel Select,8,16.50
+Parcel Select,9,17.70
+Parcel Select,10,18.90
+Parcel Select,11,20.10
+Parcel Select,12,21.30
+Parcel Select,13,22.50
+Parcel Select,14,23.70
+Parcel Select,15,24.90
+Parcel Select,16,26.10
+Parcel Select,17,27.30
+Parcel Select,18,28.50
+Parcel Select,19,29.70
+Parcel Select,20,30.90
+</script>
+<script>
 document.getElementById("copy").addEventListener("click",function(){var t=document.getElementById("code").textContent;
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){document.getElementById("ok").textContent=" copied"})}
 else{var r=document.createRange();r.selectNodeContents(document.getElementById("code"));var s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy");document.getElementById("ok").textContent=" copied"}});
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+/* The preview runs the code printed on this page, unchanged: the same text the Copy button copies. */
+var ENGINE=null;
+function engine(){ if(!ENGINE) ENGINE=(new Function($("code").textContent+"\n;return PHANTOM;"))(); return ENGINE; }
+/* CSV -> rows of strings, like Sheets' getDisplayValues() (rectangular) */
+function parseCSV(t){
+  t=String(t).replace(/^﻿/,"");
+  var rows=[],row=[],f="",q=false,i=0,c;
+  for(;i<t.length;i++){c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){row.push(f);f="";}
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n') i++; row.push(f);rows.push(row);row=[];f=""; }
+    else f+=c;
+  }
+  if(f!==""||row.length){row.push(f);rows.push(row);}
+  var w=0; rows.forEach(function(r){w=Math.max(w,r.length)});
+  return rows.map(function(r){while(r.length<w)r.push("");return r});
+}
+var files={pk:null,bx:null,rt:null}, last=null;
+function rowsOf(t){return t.trim().split(/\r?\n/).length-1}
+function setLoaded(k,name,t){files[k]=t;$("st_"+k).textContent="✓ "+name+" · "+rowsOf(t)+" rows";$("drop_"+k).classList.add("loaded");
+  $("run").disabled=!(files.pk&&files.bx&&files.rt);}
+function wire(k){
+  var read=function(f){f.text().then(function(t){setLoaded(k,f.name,t);$("msg").textContent="";if(files.pk&&files.bx&&files.rt)run(true)})};
+  $("f_"+k).addEventListener("change",function(e){if(e.target.files[0])read(e.target.files[0])});
+  ["dragenter","dragover"].forEach(function(ev){$("drop_"+k).addEventListener(ev,function(e){e.preventDefault();$("drop_"+k).classList.add("over")})});
+  ["dragleave","drop"].forEach(function(ev){$("drop_"+k).addEventListener(ev,function(e){e.preventDefault();$("drop_"+k).classList.remove("over")})});
+  $("drop_"+k).addEventListener("drop",function(e){var f=e.dataTransfer&&e.dataTransfer.files[0];if(f)read(f)});
+}
+wire("pk");wire("bx");wire("rt");
+function jump(){ if(window.innerWidth<900){var o=$("results"); if(o&&o.scrollIntoView)o.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});} }
+function table(cols,rows){
+  if(!rows.length)return '<p class="none">— none</p>';
+  var h='<div class="tbl"><table><thead><tr>'+cols.map(function(c){return '<th class="'+(c.r?'r':'')+(c.th?' thw':'')+'">'+c.h+'</th>'}).join("")+'</tr></thead><tbody>';
+  rows.forEach(function(r){h+='<tr>'+cols.map(function(c,i){return '<td class="'+(c.r?'r':'')+(c.k?' key':'')+(c.w?' wrap':'')+'">'+r[i]+'</td>'}).join("")+'</tr>'});
+  return h+'</tbody></table></div>';
+}
+function run(auto){
+  if(!(files.pk&&files.bx&&files.rt)){$("msg").textContent="Load all three CSVs first — or press “Try the sample business”.";return;}
+  var P=engine(), R;
+  try{ R=P.run(parseCSV(files.pk),parseCSV(files.bx),parseCSV(files.rt),null); }
+  catch(e){ $("msg").textContent="The code could not read these files: "+e.message; return; }
+  last=window.__lastResult=R; render(R,P.money); $("csv").disabled=$("print").disabled=false; jump();
+}
+function render(R,M){
+  var T=R.totals,S=R.swaps,ok=R.trust==="OK";
+  var signed=function(c){return (c<0?"−":"+")+M(Math.abs(c))};
+  var net=function(c){return c<0?"−"+M(-c):M(c)};
+  // label + scale (signature)
+  var realSum=0,billSum=0; R.phantom.forEach(function(c){realSum+=c.actual;billSum+=c.billable});
+  $("lb_pk").textContent=ok?T.phantomCount+" of "+T.checked:"withheld";
+  $("lb_lb").textContent=ok?T.phantomLb+" lb":"— lb";
+  $("lb_usd").textContent=ok?M(T.extraCents):"$—";
+  $("lb_trk").textContent=ok?"PH-"+T.phantomLb+"LB-"+T.checked+"PK · "+(R.worst?R.worst.order:"NONE"):"DO NOT TRUST THESE WEIGHTS";
+  $("sc_val").textContent=ok?T.phantomLb:"ERR"; $("sc_real").textContent=ok?realSum:"—"; $("sc_bill").textContent=ok?billSum:"—";
+  var h='';
+  h+='<div class="verdict '+(ok?'ok':'bad')+' fade"><span class="stamp">'+(ok?'Weights check out':'DO NOT TRUST THESE WEIGHTS')+'</span><p>'+(ok?esc(R.trust)+' — every count below re-adds.':esc(R.trustReasons.join(" · ")))+'</p></div>';
+  h+='<div class="kpis fade">'+
+    '<div class="kpi hot"><div class="k">Phantom weight</div><div class="v">'+T.phantomLb+' lb</div><div class="d">billed that the scale never saw</div></div>'+
+    '<div class="kpi hot"><div class="k">Extra on your rate card</div><div class="v">'+M(T.extraCents)+'</div><div class="d">'+(T.unpriced?T.unpriced+' not priced (no rate on your card)':'every phantom package priced')+'</div></div>'+
+    '<div class="kpi"><div class="k">Packages hit</div><div class="v">'+T.phantomCount+' of '+T.checked+'</div><div class="d">'+T.excluded+' set aside · '+T.refused+' refused</div></div>'+
+    (S?'<div class="kpi"><div class="k">Box swaps · net saving</div><div class="v">'+net(S.netCents)+'</div><div class="d">net known on '+S.known+' of '+S.swaps+' · '+S.notWorth+' not worth it</div></div>'
+      :'<div class="kpi"><div class="k">Worst package</div><div class="v">'+(R.worst?esc(R.worst.order):'—')+'</div><div class="d">'+(R.worst?R.worst.actual+' lb billed as '+R.worst.billable+' lb':'none')+'</div></div>')+
+    '</div>';
+  if(R.worst) h+='<p class="note" style="font:600 13px var(--m);color:var(--mute);margin:10px 0 0">Worst package: <b>'+esc(R.worst.order)+'</b> · '+R.worst.actual+' lb billed as '+R.worst.billable+' lb · '+(R.worst.priced?'+'+M(R.worst.extraCents):esc(R.worst.note))+' · box '+R.worst.sides.join(" x ")+'</p>';
+  // weigh-in chart
+  if(R.phantom.length){
+    var mx=1; R.phantom.forEach(function(c){mx=Math.max(mx,c.billable)});
+    h+='<div class="h3">On the scale <span class="n">['+R.phantom.length+' packages]</span><span class="why">real weight vs billed weight, rounded up</span></div>';
+    h+='<div class="weigh fade"><div class="wleg"><span><s style="background:var(--blue)"></s>scale saw</span><span><s style="background:repeating-linear-gradient(135deg,var(--red) 0 3px,transparent 3px 6px);border:1.5px solid var(--red)"></s>phantom</span></div>'+
+      R.phantom.map(function(c){return '<div class="wrow"><span class="o">'+esc(c.order)+'</span><span class="bar" role="img" aria-label="'+esc(c.order)+': '+c.actual+' lb real, billed '+c.billable+' lb"><i style="width:'+(c.actual/mx*100)+'%"></i><u style="left:'+(c.actual/mx*100)+'%;width:'+((c.billable-c.actual)/mx*100)+'%"></u></span><span class="t">'+c.actual+' → '+c.billable+' lb <em>'+(c.priced?'+'+M(c.extraCents):'')+'</em></span></div>'}).join("")+'</div>';
+  }
+  var cols=[{h:"Order",k:1},{h:"Service"},{h:"Box (rounded)"},{h:"Real lb → billed lb",r:1,th:1},{h:"Extra",r:1},{h:"A box from your list that avoids it",th:1}];
+  if(S) cols.push({h:"Box cost change",r:1,th:1},{h:"Net saving",w:1});
+  var prow=R.phantom.map(function(c){
+    var r=[esc(c.order),esc(c.service),c.sides.join(" x ")+'<small class="cu"> = '+c.volume+' cu in</small>',c.actual+" → "+c.billable,c.priced?M(c.extraCents):'<span class="chip red">'+esc(c.note)+'</span>',esc(c.suggestion)];
+    if(S){var sw=c.swap;
+      if(!sw) r.push("","");
+      else if(sw.netCents==null) r.push(sw.changeCents==null?"":signed(sw.changeCents),'<span class="chip blue">'+esc(sw.status)+'</span>');
+      else r.push(signed(sw.changeCents),net(sw.netCents)+(sw.netCents<=0?' <span class="chip red">SWAP NOT WORTH IT</span>':' <span class="chip green">worth it</span>'));}
+    return r;});
+  h+='<div class="h3">Billed above their weight <span class="n">['+R.phantom.length+']</span><span class="why">biggest extra first</span></div>'+table(cols,prow);
+  h+='<div class="h3">Your boxes <span class="n">['+R.boxes.length+']</span><span class="why">which sizes trigger the rule</span></div>'+
+    table([{h:"Box",k:1},{h:"Rounded"},{h:"Cubic inches",r:1},{h:"Billed at least"}].concat(S?[{h:"Box cost",r:1}]:[]),
+      R.boxes.map(function(b){var r=[esc(b.name),b.sides.join(" x "),b.volume,b.dim?'<span class="chip red">'+b.dim+' lb (DIM)</span>':'its real weight']; if(S) r.push(b.cost==null?"unknown":M(b.cost)); return r;}));
+  var refl=[]; R.excluded.forEach(function(e){refl.push(["row "+e.row,esc(e.order),'<span class="chip blue">set aside</span> '+esc(e.reason)])});
+  R.refused.forEach(function(e){refl.push(["row "+e.row,esc(e.order),'<span class="chip red">refused</span> '+esc(e.reason)])});
+  R.rateRefusals.forEach(function(e){refl.push(["Rates row "+e.row,"",'<span class="chip red">refused</span> '+esc(e.reason)])});
+  R.boxRefusals.forEach(function(e){refl.push(["Boxes row "+e.row,"",'<span class="chip red">refused</span> '+esc(e.reason)])});
+  var tr=R.trustReasons, has=function(s){return tr.some(function(x){return x.indexOf(s)===0})};
+  var checks=[[R.recon.ok,"count in public adds up ("+T.rowsIn+" = "+T.checked+" + "+T.excluded+" + "+T.refused+")"],[R.recon.readdOK,"money re-adds"],[!has("more than 10%"),"refused ≤ 10% of rows"],[!has("header row"),"header rows readable"],[!has("no usable rates"),"rate card usable ("+T.usableRates+" rates)"]];
+  if(S){checks.push([!has("box savings"),"box savings re-add"],[!has("a box cost"),"box costs readable"]);}
+  h+='<div class="two"><div><div class="h3">Count in public <span class="n">['+refl.length+']</span><span class="why">set aside + refused, by row</span></div>'+table([{h:"Row",k:1},{h:"Order"},{h:"Why",w:1}],refl)+'</div>'+
+     '<div><div class="h3">Self-audit <span class="n">[every run]</span></div><div class="audit">'+checks.map(function(c){return '<span class="'+(c[0]?'ok':'bad')+'">'+(c[0]?'✓ ':'✗ ')+esc(c[1])+'</span>'}).join("")+'</div></div></div>';
+  $("results").innerHTML=h;
+}
+$("run").addEventListener("click",function(){run(false)});
+$("sample").addEventListener("click",function(){
+  setLoaded("pk","sample_packages.csv",$("s_pk").textContent);
+  setLoaded("bx","sample_boxes.csv",$("s_bx").textContent);
+  setLoaded("rt","sample_rates.csv",$("s_rt").textContent);
+  $("msg").textContent=""; run(false);
+});
+$("csv").addEventListener("click",function(){
+  var R=last; if(!R) return; var M=engine().money;
+  var rows=[["order","service","box_rounded","real_lb","billed_lb","extra","suggested_box","box_cost_change","net_saving","status"]];
+  R.phantom.forEach(function(c){var sw=c.swap||{};rows.push([c.order,c.service,c.sides.join("x"),c.actual,c.billable,c.priced?M(c.extraCents):c.note,c.suggestion,
+    sw.changeCents==null?"":(sw.changeCents/100).toFixed(2),sw.netCents==null?"":(sw.netCents/100).toFixed(2),sw.status||""])});
+  R.refused.forEach(function(e){rows.push([e.order,"","","","","","","","","refused row "+e.row+": "+e.reason])});
+  var blob=new Blob([rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(",")}).join("\n")+"\n"],{type:"text/csv"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="phantom-weight-findings.csv";document.body.appendChild(a);a.click();a.remove();
+});
+$("print").addEventListener("click",function(){window.print()});
+$("theme").addEventListener("click",function(){var d=document.documentElement;
+  d.dataset.theme=(d.dataset.theme==="dark"||(!d.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches))?"light":"dark";});
+window.__parseCSV=parseCSV;
+})();
 </script></body></html>
