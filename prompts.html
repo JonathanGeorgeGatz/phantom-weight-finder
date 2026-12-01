@@ -201,7 +201,13 @@ footer a{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.slabel{transform:none}}
 @media print{.dock,.btns,.drops,.pacts,.codebox,footer a.n{display:none!important}body{background:#fff;color:#000}.card,.preview,.slabel,.scale{box-shadow:none}.labelwrap:before,.labelwrap:after{display:none}}
 </style>
-<style>.ppre{white-space:pre-wrap;max-height:none;background:var(--label);color:var(--ink);border:2.5px solid var(--rule);box-shadow:var(--shadow);font:13px/1.6 var(--m);padding:18px}</style></head><body>
+<style>.ppre{white-space:pre-wrap;max-height:none;background:var(--label);color:var(--ink);border:2.5px solid var(--rule);box-shadow:var(--shadow);font:13px/1.6 var(--m);padding:18px}
+/* phones: the bar hides "More free tools", so a slim strip above the page leads back to all tools (12-01) */
+.allt-strip{display:none}
+@media (max-width:660px){.allt-strip{display:flex;align-items:center;gap:6px;position:relative;z-index:60;padding:10px max(16px,env(safe-area-inset-left,0px));font-size:14px;font-weight:600;line-height:1.2;letter-spacing:normal;text-transform:none;color:inherit;text-decoration:none;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}}}}
+@media print{.allt-strip{display:none!important}}
+</style></head><body>
+<a class="allt-strip" href="https://jonathangeorgegatz.github.io/tools/">← All free tools</a>
 <header class="dock"><div class="wrap">
   <span class="mark"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20 32 8l24 12v26L32 58 8 46z" fill="#c79a5b" stroke="#3b2812" stroke-width="3" stroke-linejoin="round"/><path d="M8 20l24 12 24-12M32 32v26" fill="none" stroke="#3b2812" stroke-width="3"/><path d="M19 14l24 12" stroke="#1f4e8c" stroke-width="6"/></svg>Phantom Weight Finder</span>
   <span class="sp"></span>
